@@ -1,18 +1,20 @@
 spring:
   application:
     name: framora-backend
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:h2}
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/framora}
     username: ${DB_USER:framora}
     password: ${DB_PASSWORD:framora}
   jpa:
     open-in-view: false
+    database-platform: ${DB_PLATFORM:org.hibernate.dialect.PostgreSQLDialect}
     hibernate:
-      # "update" is convenient for the semester project. For production switch to
-      # "validate" and manage the schema with Flyway/Liquibase migrations.
       ddl-auto: ${DDL_AUTO:update}
     properties:
       hibernate:
+        dialect: ${DB_DIALECT:org.hibernate.dialect.PostgreSQLDialect}
         jdbc:
           time_zone: UTC
   task:
@@ -44,16 +46,16 @@ management:
       show-details: when-authorized
 
 framora:
-  frontend-url: ${FRONTEND_URL:http://localhost:4200}
+  frontend-url: ${FRONTEND_URL:https://framora-frontend.vercel.app}
   require-https: ${REQUIRE_HTTPS:false}
   # Allows mock payments, default secrets and API docs. Local development only.
-  dev-mode: ${FRAMORA_DEV_MODE:false}
+  dev-mode: ${FRAMORA_DEV_MODE:true}
   jwt:
     # MUST be overridden in production (at least 32 characters).
     secret: ${FRAMORA_JWT_SECRET:dev-only-secret-change-me-before-production-0123456789}
-    expiry-minutes: ${JWT_EXPIRY_MINUTES:30}
+    expiry-minutes: ${JWT_EXPIRY_MINUTES:1440}
   cors:
-    allowed-origins: ${CORS_ORIGINS:http://localhost:4200}
+    allowed-origins: ${CORS_ORIGINS:http://localhost:4200,https://framora-frontend.vercel.app,https://framora-web.vercel.app}
   storage:
     type: ${STORAGE_TYPE:local}            # local | s3
     local-path: ${STORAGE_LOCAL_PATH:./data/storage}
