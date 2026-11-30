@@ -1,0 +1,16 @@
+# Run without PostgreSQL:  mvn spring-boot:run -Dspring-boot.run.profiles=h2
+# Data is stored locally under ./data/framora so accounts and projects persist across restarts.
+framora:
+  dev-mode: true
+  ffmpeg:
+    enabled: ${FFMPEG_ENABLED:false}
+
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/framora;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update

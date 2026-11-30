@@ -1,0 +1,90 @@
+spring:
+  application:
+    name: framora-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/framora}
+    username: ${DB_USER:framora}
+    password: ${DB_PASSWORD:framora}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # "update" is convenient for the semester project. For production switch to
+      # "validate" and manage the schema with Flyway/Liquibase migrations.
+      ddl-auto: ${DDL_AUTO:update}
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  task:
+    execution:
+      pool:
+        # FFmpeg is heavy: only a few previews at the same time, the rest wait in the queue.
+        core-size: 2
+        max-size: 2
+        queue-capacity: 100
+  servlet:
+    multipart:
+      max-file-size: 2GB          # SRS 5.1: videos up to 2 GB
+      max-request-size: 2100MB
+      file-size-threshold: 2MB
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework   # correct scheme/host behind a reverse proxy (HTTPS)
+  error:
+    include-message: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+framora:
+  frontend-url: ${FRONTEND_URL:http://localhost:4200}
+  require-https: ${REQUIRE_HTTPS:false}
+  # Allows mock payments, default secrets and API docs. Local development only.
+  dev-mode: ${FRAMORA_DEV_MODE:false}
+  jwt:
+    # MUST be overridden in production (at least 32 characters).
+    secret: ${FRAMORA_JWT_SECRET:dev-only-secret-change-me-before-production-0123456789}
+    expiry-minutes: ${JWT_EXPIRY_MINUTES:30}
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:4200}
+  storage:
+    type: ${STORAGE_TYPE:local}            # local | s3
+    local-path: ${STORAGE_LOCAL_PATH:./data/storage}
+    bucket: ${S3_BUCKET:framora}
+    region: ${S3_REGION:ap-south-1}
+    endpoint: ${S3_ENDPOINT:}              # set for MinIO / R2, leave empty for AWS S3
+    access-key: ${S3_ACCESS_KEY:}
+    secret-key: ${S3_SECRET_KEY:}
+    presign-seconds: ${S3_PRESIGN_SECONDS:3600}
+  ffmpeg:
+    enabled: ${FFMPEG_ENABLED:true}        # false = dev mode, preview is a plain copy of the original
+    path: ${FFMPEG_PATH:ffmpeg}
+    preview-height: 720
+    timeout-minutes: 60
+  payment:
+    provider: ${PAYMENT_PROVIDER:mock}     # mock | razorpay
+    key-id: ${RAZORPAY_KEY_ID:mock-key-id}
+    key-secret: ${RAZORPAY_KEY_SECRET:mock-key-secret}
+    webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:mock-webhook-secret}
+    default-currency: INR
+  revisions:
+    enforce-limit: ${ENFORCE_REVISION_LIMIT:true}
+  admin:
+    # Optional: creates this administrator account on startup if it does not exist yet.
+    name: Administrator
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+
+springdoc:
+  api-docs:
+    enabled: ${FRAMORA_DEV_MODE:false}
+  swagger-ui:
+    enabled: ${FRAMORA_DEV_MODE:false}
+    path: /swagger-ui.html

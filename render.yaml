@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: framora-backend
+    runtime: docker
+    dockerfilePath: Dockerfile
+    plan: free
+    region: singapore
+    envVars:
+      - key: FRAMORA_DEV_MODE
+        value: "true"
+      - key: FRONTEND_URL
+        value: "https://framora-frontend.vercel.app"
+      - key: CORS_ORIGINS
+        value: "https://framora-frontend.vercel.app,https://framora-web.vercel.app,http://localhost:4200"
+      - key: SPRING_PROFILES_ACTIVE
+        value: "h2"
+      - key: STORAGE_LOCAL_PATH
+        value: "./data/storage"
+      - key: FFMPEG_ENABLED
+        value: "true"
+      - key: PAYMENT_PROVIDER
+        value: "mock"
