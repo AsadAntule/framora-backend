@@ -86,7 +86,7 @@ framora:
 
 springdoc:
   api-docs:
-    enabled: ${FRAMORA_DEV_MODE:false}
+    enabled: ${FRAMORA_DEV_MODE:true}
   swagger-ui:
-    enabled: ${FRAMORA_DEV_MODE:false}
+    enabled: ${FRAMORA_DEV_MODE:true}
     path: /swagger-ui.html
